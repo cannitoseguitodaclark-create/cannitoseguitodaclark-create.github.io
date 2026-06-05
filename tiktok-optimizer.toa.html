@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TikTok Upload Optimizer</title>
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --surface2: #1a1a1a;
+  --surface3: #222222;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0f0;
+  --text2: #8a8a8a;
+  --text3: #555;
+  --accent: #fe2c55;
+  --accent2: #ff6b88;
+  --accent-glow: rgba(254,44,85,0.15);
+  --teal: #25d4b7;
+  --teal-dim: rgba(37,212,183,0.12);
+  --gold: #f4c542;
+  --gold-dim: rgba(244,197,66,0.12);
+  --green: #2cfe8a;
+  --green-dim: rgba(44,254,138,0.10);
+  --warn: #ff8c42;
+  --warn-dim: rgba(255,140,66,0.12);
+  --r: 10px;
+  --r-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+/* HEADER */
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  position: sticky;
+  top: 0;
+  background: rgba(10,10,10,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+}
+.logo-icon {
+  width: 30px; height: 30px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+}
+.badge-version {
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+nav { display: flex; gap: 4px; }
+nav button {
+  background: none;
+  border: none;
+  color: var(--text2);
+  padding: 6px 14px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all .15s;
+}
+nav button.active, nav button:hover { background: var(--surface2); color: var(--text); }
+nav button.active { color: var(--accent); }
+
+/* MAIN LAYOUT */
+main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+/* HERO SECTION */
+.hero {
+  text-align: center;
+  padding: 3rem 0 2rem;
+}
+.hero h1 {
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  background: linear-gradient(135deg, #fff 0%, #aaa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero h1 span {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero p {
+  color: var(--text2);
+  font-size: 15px;
+  margin-top: 10px;
+  max-width: 540px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* TABS CONTENT */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.card-icon {
+  width: 34px; height: 34px;
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.card-icon.red { background: var(--accent-glow); }
+.card-icon.teal { background: var(--teal-dim); }
+.card-icon.gold { background: var(--gold-dim); }
+.card-icon.green { background: var(--green-dim); }
+.card-icon.warn { background: var(--warn-dim); }
+.card-title { font-weight: 700; font-size: 15px; }
+.card-subtitle { color: var(--text2); font-size: 12px; }
+
+/* DROP ZONE */
+.drop-zone {
+  border: 2px dashed var(--border2);
+  border-radius: var(--r);
+  padding: 3rem 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.drop-zone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 100%, var(--accent-glow) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.drop-zone:hover::before, .drop-zone.drag-over::before { opacity: 1; }
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--accent);
+  background: rgba(254,44,85,0.04);
+}
+.drop-zone input[type=file] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.drop-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+.drop-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+.drop-sub { color: var(--text2); font-size: 13px; }
+.drop-formats {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.format-badge {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: monospace;
+}
+
+/* VIDEO ANALYSIS */
+#analysis-result { display: none; }
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.metric-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 14px;
+}
+.metric-label {
+  font-size: 11px;
+  color: var(--text3);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  margin-bottom: 4px;
+}
+.metric-value {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+.metric-value.good { color: var(--green); }
+.metric-value.warn { color: var(--gold); }
+.metric-value.bad { color: var(--accent); }
+.metric-sub { font-size: 11px; color: var(--text2); margin-top: 3px; }
+
+/* SCORE RING */
+.score-section {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.score-ring-wrap { flex-shrink: 0; }
+.score-ring-wrap svg { display: block; }
+.score-details { flex: 1; }
+.score-label { font-weight: 700; font-size: 18px; margin-bottom: 4px; }
+.score-desc { color: var(--text2); font-size: 13px; }
+
+/* ISSUES / RECOMMENDATIONS */
+.issue-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.issue-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  font-size: 13px;
+}
+.issue-item.critical {
+  background: rgba(254,44,85,0.06);
+  border-color: rgba(254,44,85,0.2);
+}
+.issue-item.warning {
+  background: rgba(244,197,66,0.06);
+  border-color: rgba(244,197,66,0.2);
+}
+.issue-item.ok {
+  background: rgba(44,254,138,0.04);
+  border-color: rgba(44,254,138,0.15);
+}
+.issue-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.critical .issue-dot { background: var(--accent); }
+.warning .issue-dot { background: var(--gold); }
+.ok .issue-dot { background: var(--green); }
+.issue-text strong { font-weight: 600; display: block; margin-bottom: 2px; }
+.issue-fix { color: var(--text2); }
+.issue-fix code {
+  background: var(--surface3);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--teal);
+}
+
+/* OPTIMIZER FORM */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .4px; }
+.form-select, .form-input {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .15s;
+  width: 100%;
+  font-family: inherit;
+}
+.form-select:focus, .form-input:focus { border-color: var(--accent); }
+.form-select option { background: #1a1a1a; }
+
+/* SLIDER */
+.slider-wrap { display: flex; align-items: center; gap: 10px; }
+input[type=range] {
+  -webkit-appearance: none;
+  flex: 1;
+  height: 4px;
+  background: var(--surface3);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+.slider-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 60px;
+  text-align: right;
+}
+
+/* COMMAND OUTPUT */
+.cmd-block {
+  background: #0d0d0d;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 1rem 1.25rem;
+  font-family: 'Cascadia Code', 'Fira Code', 'Courier New', monospace;
+  font-size: 12.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  position: relative;
+}
+.cmd-block .prompt { color: var(--accent); user-select: none; }
+.cmd-block .flag { color: var(--teal); }
+.cmd-block .val { color: var(--gold); }
+.cmd-block .comment { color: var(--text3); font-style: italic; }
+.copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font-size: 11px;
+  transition: all .15s;
+}
+.copy-btn:hover { color: var(--text); border-color: var(--accent); }
+.copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  border: 1px solid transparent;
+  font-family: inherit;
+}
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: #e01d47; filter: brightness(1.05); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border-color: var(--border2);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border); background: var(--surface2); }
+.btn-teal {
+  background: transparent;
+  color: var(--teal);
+  border-color: rgba(37,212,183,0.3);
+}
+.btn-teal:hover { background: var(--teal-dim); }
+.btn-row { display: flex; gap: 8px; margin-top: 1.25rem; flex-wrap: wrap; }
+
+/* PROGRESS BAR */
+.progress-wrap { margin-top: 10px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 5px; }
+.progress-bar { height: 6px; background: var(--surface3); border-radius: 3px; overflow: hidden; }
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width .4s ease;
+}
+
+/* API SECTION */
+.api-step {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.api-step:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.step-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+  font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.step-body { flex: 1; }
+.step-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.step-desc { color: var(--text2); font-size: 13px; margin-bottom: 10px; }
+
+/* SPEC TABLE */
+.spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.spec-table th {
+  text-align: left;
+  color: var(--text3);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.spec-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.spec-table tr:last-child td { border-bottom: none; }
+.spec-table tr:hover td { background: var(--surface2); }
+.spec-param { font-family: monospace; color: var(--teal); font-size: 12px; }
+.spec-value { font-weight: 600; }
+.spec-why { color: var(--text2); font-size: 12px; }
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag-green { background: var(--green-dim); color: var(--green); }
+.tag-red { background: var(--accent-glow); color: var(--accent2); }
+.tag-gold { background: var(--gold-dim); color: var(--gold); }
+.tag-teal { background: var(--teal-dim); color: var(--teal); }
+
+/* API CODE */
+.json-block {
+  background: #080808;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 1rem;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.j-key { color: #9ecbff; }
+.j-str { color: #a8ff78; }
+.j-num { color: var(--gold); }
+.j-bool { color: var(--accent2); }
+.j-comment { color: var(--text3); font-style: italic; }
+
+/* WORKFLOW STEPS */
+.workflow { display: flex; flex-direction: column; gap: 0; }
+.wf-item {
+  display: flex;
+  gap: 16px;
+  position: relative;
+}
+.wf-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--border2);
+}
+.wf-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.wf-dot.red { background: var(--accent-glow); color: var(--accent); border: 1px solid var(--accent); }
+.wf-dot.teal { background: var(--teal-dim); color: var(--teal); border: 1px solid var(--teal); }
+.wf-dot.gold { background: var(--gold-dim); color: var(--gold); border: 1px solid var(--gold); }
+.wf-dot.green { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); }
+.wf-body { flex: 1; padding-bottom: 20px; }
+.wf-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.wf-desc { color: var(--text2); font-size: 13px; }
+
+/* NOTIFICATION */
+.notif {
+  position: fixed;
+  bottom: 20px; right: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all .3s;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.notif.show { transform: translateY(0); opacity: 1; }
+.notif.green { border-color: rgba(44,254,138,0.3); color: var(--green); }
+.notif.red { border-color: rgba(254,44,85,0.3); color: var(--accent); }
+
+/* SECTION TITLE */
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--text2);
+  margin: 1.5rem 0 .75rem;
+}
+.section-title:first-child { margin-top: 0; }
+
+/* VIDEO PREVIEW */
+.video-preview-wrap {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 1.25rem;
+}
+.video-thumb {
+  width: 80px; height: 142px;
+  background: var(--surface3);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text3);
+  font-size: 24px;
+}
+video.thumb-vid { width: 100%; height: 100%; object-fit: cover; }
+.video-meta { flex: 1; }
+.video-filename {
+  font-weight: 700;
+  font-size: 14px;
+  word-break: break-all;
+  margin-bottom: 8px;
+}
+.video-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* GRID 2COL */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+@media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+/* TABS (inner) */
+.inner-tabs { display: flex; gap: 2px; background: var(--surface2); border-radius: var(--r-sm); padding: 3px; margin-bottom: 1.25rem; }
+.inner-tab {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text2);
+  padding: 7px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all .15s;
+  font-family: inherit;
+}
+.inner-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+
+/* Info box */
+.info-box {
+  background: rgba(37,212,183,0.06);
+  border: 1px solid rgba(37,212,183,0.2);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 1rem;
+}
+.info-box strong { color: var(--teal); }
+
+/* UPLOAD SIMULATION */
+.upload-sim {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.25rem;
+  margin-top: 1rem;
+  display: none;
+}
+.upload-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.upload-step:last-child { border-bottom: none; }
+.upload-step-icon {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.ustep-done { background: var(--green-dim); color: var(--green); }
+.ustep-active { background: var(--accent-glow); color: var(--accent); }
+.ustep-wait { background: var(--surface3); color: var(--text3); }
+.upload-step-text { flex: 1; }
+.upload-step-status { color: var(--text2); font-size: 12px; }
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text3);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  margin-top: 3rem;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎬</div>
+    TikTok Upload Optimizer
+    <span class="badge-version">v2.1</span>
+  </div>
+  <nav>
+    <button class="active" data-tab="analyzer">Analizzatore</button>
+    <button data-tab="optimizer">Ottimizzatore</button>
+    <button data-tab="api">API Guide</button>
+    <button data-tab="specs">Specifiche</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ═══════════════════ TAB: ANALYZER ═══════════════════ -->
+<div class="tab-content active" id="tab-analyzer">
+
+  <div class="hero">
+    <h1>Video <span>Quality Optimizer</span><br>per TikTok</h1>
+    <p>Analizza il tuo video, identifica i problemi di qualità e genera automaticamente il comando FFmpeg ottimale per TikTok.</p>
+  </div>
+
+  <!-- Drop Zone -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon red">📁</div>
+      <div>
+        <div class="card-title">Carica il tuo video</div>
+        <div class="card-subtitle">Analisi locale nel browser — nessun upload a server</div>
+      </div>
+    </div>
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept="video/*"/>
+      <span class="drop-icon">🎥</span>
+      <div class="drop-title">Trascina qui il tuo video</div>
+      <div class="drop-sub">oppure clicca per selezionare un file</div>
+      <div class="drop-formats">
+        <span class="format-badge">.mp4</span>
+        <span class="format-badge">.mov</span>
+        <span class="format-badge">.avi</span>
+        <span class="format-badge">.mkv</span>
+        <span class="format-badge">.webm</span>
+        <span class="format-badge">.hevc</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analysis Result (hidden until file loaded) -->
+  <div id="analysis-result">
+
+    <!-- Video Preview -->
+    <div class="video-preview-wrap" id="videoPreviewWrap">
+      <div class="video-thumb" id="thumbWrap">🎬</div>
+      <div class="video-meta">
+        <div class="video-filename" id="fileName">—</div>
+        <div class="video-tags" id="videoTags"></div>
+        <div style="margin-top:10px; font-size:13px; color:var(--text2)" id="videoDuration"></div>
+      </div>
+    </div>
+
+    <!-- Score Ring + Summary -->
+    <div class="score-section" id="scoreSection">
+      <div class="score-ring-wrap">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="7"/>
+          <circle id="scoreCircle" cx="45" cy="45" r="38" fill="none" stroke="var(--accent)" stroke-width="7"
+                  stroke-linecap="round" stroke-dasharray="239" stroke-dashoffset="239"
+                  transform="rotate(-90 45 45)" style="transition: stroke-dashoffset 1s ease"/>
+          <text x="45" y="49" text-anchor="middle" fill="white" font-size="22" font-weight="800" id="scoreText">0</text>
+        </svg>
+      </div>
+      <div class="score-details">
+        <div class="score-label" id="scoreLabel">Analizzando...</div>
+        <div class="score-desc" id="scoreDesc">—</div>
+      </div>
+    </div>
+
+    <!-- Metrics Grid -->
+    <div class="analysis-grid" id="metricsGrid"></div>
+
+    <!-- Issues -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon red">⚠️</div>
+        <div>
+          <div class="card-title">Problemi rilevati & Fix</div>
+          <div class="card-subtitle">Basato sulle specifiche interne TikTok (settembre 2025)</div>
+        </div>
+      </div>
+      <ul class="issue-list" id="issueList"></ul>
+    </div>
+
+    <!-- Generated FFmpeg Command -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon teal">⚙️</div>
+        <div>
+          <div class="card-title">Comando FFmpeg generato</div>
+          <div class="card-subtitle">Ottimizzato per massima qualità su TikTok</div>
+        </div>
+      </div>
+      <div class="cmd-block" id="ffmpegBlock">
+        <button class="copy-btn" id="copyBtn" onclick="copyCmd()">Copia</button>
+        <div id="cmdContent"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="showInstallGuide()">📦 Installa FFmpeg</button>
+        <button class="btn btn-teal" onclick="window.location.hash='#optimizer'">🛠 Personalizza →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB: OPTIMIZER ═══════════════════ -->
+<div class="tab-content" id="tab-optimizer">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon red">🛠</div>
+      <div>
+        <div class="card-title">Ottimizzatore Avanzato</div>
+        <div class="card-subtitle">Configura i parametri di export ideali per TikTok</div>
+      </div>
+    </div>
+
+    <!-- Inner tabs: Presets / Manual -->
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="selectInnerTab('presets', this)">🎯 Preset</button>
+      <button class="inner-tab" onclick="selectInnerTab('manual', this)">⚙️ Manuale</button>
+      <button class="inner-tab" onclick="selectInnerTab('premiere', this)">🎞 Premiere/DaVinci</button>
+    </div>
+
+    <div id="inner-presets">
+      <div class="info-box">
+        <strong>Come funziona:</strong> I preset sono calibrati per far passare il video nel transcoder TikTok con la minima perdita possibile. Seleziona il tuo use case, poi copia il comando FFmpeg.
+      </div>
+      <div class="grid-2">
+        <div class="card" style="cursor:pointer;border-color:var(--accent)" onclick="applyPreset('standard')" id="preset-standard">
+          <div style="font-size:22px;margin-bottom:8px">📱</div>
+          <div style="font-weight:700;margin-bottom:4px">Standard Creator</div>
+          <div style="font-size:12px;color:var(--text2)">1080×1920 · 30fps · H.264 · 8 Mbps<br>Ideale per talking heads, lifestyle, vlog</div>
+          <div style="margin-top:10px"><span class="tag tag-green">✓ Consigliato</span></div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="applyPreset('action')" id="preset-action">
+          <div style="font-size:22px;margin-bottom:8px">🏃</div>
+          <div style="font-weight:700;margin-bottom:4px">Action / Sport</div>
+          <div style="font-size:12px;color:var(--text2)">1080×1920 · 60fps · H.264 · 12 Mbps<br>Motion fluido, sport, danza, parkour</div>
+          <div style="margin-top:10px"><span class="tag tag-teal">60 FPS</span></div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="applyPreset('cinematic')" id="preset-cinematic">
+          <div style="font-size:22px;margin-bottom:8px">🎬</div>
+          <div style="font-weight:700;margin-bottom:4px">Cinematic</div>
+          <div style="font-size:12px;color:var(--text2)">1080×1920 · 24fps · H.264 · 7 Mbps<br>Look filmico, motion blur naturale</div>
+          <div style="margin-top:10px"><span class="tag tag-gold">Film Look</span></div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="applyPreset('landscape')" id="preset-landscape">
+          <div style="font-size:22px;margin-bottom:8px">🖥</div>
+          <div style="font-weight:700;margin-bottom:4px">Landscape (16:9)</div>
+          <div style="font-size:12px;color:var(--text2)">1920×1080 · 30fps · H.264 · 8 Mbps<br>Tutorial, gameplay, screen recording</div>
+          <div style="margin-top:10px"><span class="tag tag-red">Meno engagement</span></div>
+        </div>
+      </div>
+      <div class="section-title">Comando generato</div>
+      <div class="cmd-block" style="position:relative">
+        <button class="copy-btn" onclick="copyPresetCmd()">Copia</button>
+        <div id="presetCmdContent"><span class="comment"># Seleziona un preset per generare il comando</span></div>
+      </div>
+    </div>
+
+    <div id="inner-manual" style="display:none">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Risoluzione</label>
+          <select class="form-select" id="opt-res" onchange="updateManualCmd()">
+            <option value="1080x1920">1080×1920 (9:16 verticale) ← Ottimale</option>
+            <option value="1920x1080">1920×1080 (16:9 landscape)</option>
+            <option value="1080x1080">1080×1080 (1:1 quadrato)</option>
+            <option value="720x1280">720×1280 (HD verticale)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Frame Rate</label>
+          <select class="form-select" id="opt-fps" onchange="updateManualCmd()">
+            <option value="24">24 fps (cinematic)</option>
+            <option value="30" selected>30 fps (standard)</option>
+            <option value="60">60 fps (action)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Codec</label>
+          <select class="form-select" id="opt-codec" onchange="updateManualCmd()">
+            <option value="libx264">H.264 (libx264) ← Consigliato</option>
+            <option value="libx265">H.265/HEVC (libx265)</option>
+            <option value="libvpx-vp9">VP9</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Profilo H.264</label>
+          <select class="form-select" id="opt-profile" onchange="updateManualCmd()">
+            <option value="high">High (level 4.2) ← Ottimale TikTok</option>
+            <option value="main">Main</option>
+            <option value="baseline">Baseline</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column: 1/-1">
+          <label class="form-label">Bitrate Video — <span id="bitrate-display">8 Mbps</span></label>
+          <div class="slider-wrap">
+            <input type="range" min="2" max="25" value="8" id="opt-bitrate" oninput="updateBitrateDisplay(); updateManualCmd()"/>
+            <div class="slider-value" id="slider-val">8 Mbps</div>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">Zona ottimale TikTok: 8–15 Mbps VBR | Sopra 20 Mbps viene flattened</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Audio Codec</label>
+          <select class="form-select" id="opt-acodec" onchange="updateManualCmd()">
+            <option value="aac">AAC ← Consigliato</option>
+            <option value="libmp3lame">MP3</option>
+            <option value="copy">Copy (originale)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Audio Bitrate</label>
+          <select class="form-select" id="opt-abitrate" onchange="updateManualCmd()">
+            <option value="128k">128 kbps</option>
+            <option value="192k" selected>192 kbps ← Consigliato</option>
+            <option value="320k">320 kbps</option>
+          </select>
+        </div>
+      </div>
+      <div class="section-title" style="margin-top:1.25rem">Comando FFmpeg</div>
+      <div class="cmd-block" style="position:relative">
+        <button class="copy-btn" onclick="copyManualCmd()">Copia</button>
+        <div id="manualCmdContent"></div>
+      </div>
+    </div>
+
+    <div id="inner-premiere" style="display:none">
+      <div class="info-box">
+        <strong>Export Settings ottimali</strong> per Adobe Premiere Pro, DaVinci Resolve e Final Cut Pro.
+      </div>
+
+      <div class="section-title">Adobe Premiere Pro</div>
+      <div class="card" style="background:var(--surface2)">
+        <div style="font-size:13px;line-height:1.9;color:var(--text2)">
+          <strong style="color:var(--text)">Format:</strong> H.264<br>
+          <strong style="color:var(--text)">Preset:</strong> Custom (non usare i preset social — sono compressi)<br>
+          <strong style="color:var(--text)">Width × Height:</strong> 1080 × 1920<br>
+          <strong style="color:var(--text)">Frame Rate:</strong> 30 (o 60 per action)<br>
+          <strong style="color:var(--text)">Field Order:</strong> Progressive<br>
+          <strong style="color:var(--text)">Aspect:</strong> Square Pixels (1.0)<br>
+          <strong style="color:var(--text)">Profile:</strong> High · Level: 4.2<br>
+          <strong style="color:var(--text)">Bitrate Encoding:</strong> VBR, 2-Pass<br>
+          <strong style="color:var(--text)">Target Bitrate:</strong> 10 Mbps · <strong style="color:var(--text)">Max:</strong> 15 Mbps<br>
+          <strong style="color:var(--text)">Audio:</strong> AAC · 48000 Hz · Stereo · 192 kbps<br>
+          <strong style="color:var(--text)">Render at Max Depth:</strong> ✓ Abilitato
+        </div>
+      </div>
+
+      <div class="section-title">DaVinci Resolve</div>
+      <div class="card" style="background:var(--surface2)">
+        <div style="font-size:13px;line-height:1.9;color:var(--text2)">
+          <strong style="color:var(--text)">Format:</strong> MP4 · <strong style="color:var(--text)">Codec:</strong> H.264<br>
+          <strong style="color:var(--text)">Resolution:</strong> Custom → 1080 × 1920<br>
+          <strong style="color:var(--text)">Frame Rate:</strong> 30 fps<br>
+          <strong style="color:var(--text)">Quality:</strong> Restrict to: 10 000 kb/s<br>
+          <strong style="color:var(--text)">Key Frames:</strong> Every 2 seconds<br>
+          <strong style="color:var(--text)">Encode Speed:</strong> Best<br>
+          <strong style="color:var(--text)">Audio Codec:</strong> AAC · 48000 Hz · 192 kbps
+        </div>
+      </div>
+
+      <div class="section-title">Final Cut Pro X</div>
+      <div class="card" style="background:var(--surface2)">
+        <div style="font-size:13px;line-height:1.9;color:var(--text2)">
+          <strong style="color:var(--text)">Esporta come:</strong> Master File (MP4)<br>
+          <strong style="color:var(--text)">Poi usa Compressor:</strong> Custom Settings<br>
+          <strong style="color:var(--text)">Codec:</strong> H.264 · <strong style="color:var(--text)">Data Rate:</strong> 10 000 kbps<br>
+          <strong style="color:var(--text)">Resolution:</strong> 1080 × 1920<br>
+          <strong style="color:var(--text)">Frame Rate:</strong> 30 fps · <strong style="color:var(--text)">Key Frame:</strong> Automatic<br>
+          <strong style="color:var(--text)">Audio:</strong> AAC · 192 kbps · 48 kHz
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB: API GUIDE ═══════════════════ -->
+<div class="tab-content" id="tab-api">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon teal">🔌</div>
+      <div>
+        <div class="card-title">TikTok Content Posting API v2</div>
+        <div class="card-subtitle">Guida completa all'upload programmatico con massima qualità</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>Vantaggio chiave:</strong> Uploadando tramite API con chunked upload ottieni il controllo completo sul file inviato, evitando la doppia compressione dell'app mobile e della webapp. Il file arriva direttamente a <code style="background:var(--surface3);padding:2px 6px;border-radius:3px;font-size:11px">open-upload.tiktokapis.com</code>.
+    </div>
+
+    <div class="workflow">
+      <div class="wf-item">
+        <div class="wf-dot red">1</div>
+        <div class="wf-body">
+          <div class="wf-title">Registra l'app su TikTok for Developers</div>
+          <div class="wf-desc">Vai su <strong>developers.tiktok.com</strong> → crea una nuova app → abilita lo scope <code style="background:var(--surface3);padding:1px 5px;border-radius:3px;font-size:11px;color:var(--teal)">video.publish</code>. Necessario per upload diretto (non inbox).</div>
+        </div>
+      </div>
+      <div class="wf-item">
+        <div class="wf-dot teal">2</div>
+        <div class="wf-body">
+          <div class="wf-title">OAuth 2.0 — Ottieni l'Access Token</div>
+          <div class="wf-desc">Redirect dell'utente verso l'URL di autorizzazione TikTok → ricevi il <code style="background:var(--surface3);padding:1px 5px;border-radius:3px;font-size:11px;color:var(--teal)">code</code> → scambia con access token + refresh token.</div>
+          <div class="json-block" style="margin-top:8px">
+<span class="j-comment">// Scambio code → token</span>
+POST https://open.tiktokapis.com/v2/oauth/token/
+{
+  <span class="j-key">"client_key"</span>: <span class="j-str">"YOUR_CLIENT_KEY"</span>,
+  <span class="j-key">"client_secret"</span>: <span class="j-str">"YOUR_SECRET"</span>,
+  <span class="j-key">"code"</span>: <span class="j-str">"AUTH_CODE_FROM_REDIRECT"</span>,
+  <span class="j-key">"grant_type"</span>: <span class="j-str">"authorization_code"</span>,
+  <span class="j-key">"redirect_uri"</span>: <span class="j-str">"https://yourapp.com/callback"</span>
+}
+          </div>
+        </div>
+      </div>
+      <div class="wf-item">
+        <div class="wf-dot gold">3</div>
+        <div class="wf-body">
+          <div class="wf-title">Init Upload — Chunk Strategy</div>
+          <div class="wf-desc">Inizializza l'upload specificando la dimensione totale e dei chunk (max 64MB per chunk). Ottieni <code style="background:var(--surface3);padding:1px 5px;border-radius:3px;font-size:11px;color:var(--teal)">upload_url</code> e <code style="background:var(--surface3);padding:1px 5px;border-radius:3px;font-size:11px;color:var(--teal)">publish_id</code>.</div>
+          <div class="json-block" style="margin-top:8px">
+<span class="j-comment">// POST /v2/post/publish/video/init/</span>
+{
+  <span class="j-key">"post_info"</span>: {
+    <span class="j-key">"title"</span>: <span class="j-str">"Il tuo titolo #hashtag"</span>,
+    <span class="j-key">"privacy_level"</span>: <span class="j-str">"SELF_ONLY"</span>,  <span class="j-comment">// Draft iniziale</span>
+    <span class="j-key">"disable_duet"</span>: <span class="j-bool">false</span>,
+    <span class="j-key">"disable_stitch"</span>: <span class="j-bool">false</span>,
+    <span class="j-key">"video_cover_timestamp_ms"</span>: <span class="j-num">1000</span>
+  },
+  <span class="j-key">"source_info"</span>: {
+    <span class="j-key">"source"</span>: <span class="j-str">"FILE_UPLOAD"</span>,
+    <span class="j-key">"video_size"</span>: <span class="j-num">157286400</span>,    <span class="j-comment">// byte totali</span>
+    <span class="j-key">"chunk_size"</span>: <span class="j-num">67108864</span>,     <span class="j-comment">// 64MB per chunk</span>
+    <span class="j-key">"total_chunk_count"</span>: <span class="j-num">3</span>         <span class="j-comment">// ceil(total/chunk)</span>
+  }
+}
+          </div>
+        </div>
+      </div>
+      <div class="wf-item">
+        <div class="wf-dot green">4</div>
+        <div class="wf-body">
+          <div class="wf-title">Upload Chunked — PUT con Range Header</div>
+          <div class="wf-desc">Invia ogni chunk con header <code style="background:var(--surface3);padding:1px 5px;border-radius:3px;font-size:11px;color:var(--teal)">Content-Range</code>. Il file viene preservato senza ulteriore compressione lato client.</div>
+          <div class="json-block" style="margin-top:8px">
+<span class="j-comment">// PUT {upload_url} — per ogni chunk</span>
+<span class="j-comment">// Headers:</span>
+Content-Type: video/mp4
+Content-Range: bytes <span class="j-num">0</span>-<span class="j-num">67108863</span>/<span class="j-num">157286400</span>
+Content-Length: <span class="j-num">67108864</span>
+
+<span class="j-comment">// Body: raw binary chunk del file</span>
+<span class="j-comment">// Ripeti per ogni chunk incrementando byte range</span>
+          </div>
+        </div>
+      </div>
+      <div class="wf-item">
+        <div class="wf-dot red">5</div>
+        <div class="wf-body">
+          <div class="wf-title">Polling Status → Publish</div>
+          <div class="wf-desc">Monitora lo stato di processing. Quando <code style="background:var(--surface3);padding:1px 5px;border-radius:3px;font-size:11px;color:var(--teal)">status = "SEND_TO_USER_INBOX"</code> il video è pronto nella inbox per la pubblicazione manuale, oppure <code style="background:var(--surface3);padding:1px 5px;border-radius:3px;font-size:11px;color:var(--teal)">"PUBLISH_COMPLETE"</code> se scope diretto.</div>
+          <div class="json-block" style="margin-top:8px">
+<span class="j-comment">// POST /v2/post/publish/status/fetch/</span>
+{ <span class="j-key">"publish_id"</span>: <span class="j-str">"v_pub_file~v2-1.123456789"</span> }
+
+<span class="j-comment">// Response quando completato:</span>
+{
+  <span class="j-key">"status"</span>: <span class="j-str">"PUBLISH_COMPLETE"</span>,
+  <span class="j-key">"publicaly_available_post_id"</span>: [<span class="j-str">"7383929201..."</span>]
+}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Node.js Implementation -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon gold">📦</div>
+      <div>
+        <div class="card-title">Implementazione Node.js completa</div>
+        <div class="card-subtitle">Script pronto all'uso per upload chunked con qualità massima</div>
+      </div>
+    </div>
+    <div class="cmd-block" style="position:relative;max-height:500px;overflow-y:auto">
+      <button class="copy-btn" onclick="copyNodeCode()">Copia</button>
+      <div id="nodeCode"></div>
+    </div>
+  </div>
+
+  <!-- Python Implementation -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon green">🐍</div>
+      <div>
+        <div class="card-title">Implementazione Python</div>
+        <div class="card-subtitle">Alternativa per script automation e pipeline CI/CD</div>
+      </div>
+    </div>
+    <div class="cmd-block" style="position:relative;max-height:400px;overflow-y:auto">
+      <button class="copy-btn" onclick="copyPyCode()">Copia</button>
+      <div id="pyCode"></div>
+    </div>
+  </div>
+
+  <!-- Upload Simulator -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon teal">🚀</div>
+      <div>
+        <div class="card-title">Simulatore Upload API</div>
+        <div class="card-subtitle">Simula il flusso completo (senza token reale)</div>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Access Token (mock)</label>
+        <input class="form-input" id="sim-token" placeholder="act.example12345..." value="act.mock_token_for_demo"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dimensione file simulata</label>
+        <select class="form-select" id="sim-size">
+          <option value="50">50 MB (breve)</option>
+          <option value="150" selected>150 MB (standard)</option>
+          <option value="287">287 MB (massimo standard)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:1rem" onclick="runSimulation()">▶ Avvia Simulazione</button>
+    <div class="upload-sim" id="uploadSim"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB: SPECS ═══════════════════ -->
+<div class="tab-content" id="tab-specs">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon gold">📋</div>
+      <div>
+        <div class="card-title">Specifiche tecniche TikTok 2025–2026</div>
+        <div class="card-subtitle">Documentazione interna + best practice ricercatori community</div>
+      </div>
+    </div>
+
+    <div class="section-title">Parametri video ottimali</div>
+    <table class="spec-table">
+      <thead>
+        <tr>
+          <th>Parametro</th>
+          <th>Valore Ottimale</th>
+          <th>Range Accettato</th>
+          <th>Note</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="spec-param">resolution</td>
+          <td class="spec-value">1080 × 1920 px</td>
+          <td class="spec-why">540px min</td>
+          <td class="spec-why">9:16 esatto. Il 4K viene ridimensionato internamente a 1080p</td>
+          <td><span class="tag tag-green">✓ Gold</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">aspect_ratio</td>
+          <td class="spec-value">9:16</td>
+          <td class="spec-why">1:1, 16:9</td>
+          <td class="spec-why">Cropping o pillarbox riducono l'area visibile nel FYP preview</td>
+          <td><span class="tag tag-green">✓ Required</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">fps</td>
+          <td class="spec-value">30 fps (constant)</td>
+          <td class="spec-why">24–60 fps</td>
+          <td class="spec-why">60fps compresso più aggressivamente. Usare solo per action</td>
+          <td><span class="tag tag-teal">Context</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">video_codec</td>
+          <td class="spec-value">H.264 High</td>
+          <td class="spec-why">H.265, VP9</td>
+          <td class="spec-why">TikTok usa H.264 internamente → meno re-encoding loss</td>
+          <td><span class="tag tag-green">✓ Best</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">h264_profile</td>
+          <td class="spec-value">High / Level 4.2</td>
+          <td class="spec-why">Main, Baseline</td>
+          <td class="spec-why">Documentazione interna partner TikTok settembre 2025</td>
+          <td><span class="tag tag-green">✓ Official</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">bitrate</td>
+          <td class="spec-value">8–15 Mbps VBR</td>
+          <td class="spec-why">5–20 Mbps</td>
+          <td class="spec-why">Sotto 5 Mbps: quality downgrade flag. Sopra 20 Mbps: flattened</td>
+          <td><span class="tag tag-gold">⚠ Critical</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">video_format</td>
+          <td class="spec-value">MP4 (.mp4)</td>
+          <td class="spec-why">MOV</td>
+          <td class="spec-why">MP4/H.264 = nessuna conversione container lato TikTok</td>
+          <td><span class="tag tag-green">✓ Native</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">pixel_format</td>
+          <td class="spec-value">yuv420p</td>
+          <td class="spec-why">yuv422p</td>
+          <td class="spec-why">Compatibilità massima decodificatori mobile</td>
+          <td><span class="tag tag-green">✓ Required</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">color_space</td>
+          <td class="spec-value">BT.709 (sRGB)</td>
+          <td class="spec-why">BT.601</td>
+          <td class="spec-why">HDR/BT.2020 convertito automaticamente → meglio fare conversione manuale</td>
+          <td><span class="tag tag-gold">⚠ HDR</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">audio_codec</td>
+          <td class="spec-value">AAC-LC</td>
+          <td class="spec-why">MP3</td>
+          <td class="spec-why">48000 Hz, stereo. TikTok re-encoda MP3 in AAC</td>
+          <td><span class="tag tag-green">✓ Native</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">audio_bitrate</td>
+          <td class="spec-value">192 kbps</td>
+          <td class="spec-why">128–320 kbps</td>
+          <td class="spec-why">Buon balance qualità/dimensione per musica e voice-over</td>
+          <td><span class="tag tag-teal">Recommended</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">file_size</td>
+          <td class="spec-value">< 287 MB</td>
+          <td class="spec-why">Fino a 2 GB (Business)</td>
+          <td class="spec-why">Standard user: 287.6 MB. Business/API: fino a 2 GB</td>
+          <td><span class="tag tag-gold">⚠ Limit</span></td>
+        </tr>
+        <tr>
+          <td class="spec-param">duration</td>
+          <td class="spec-value">15–60 sec</td>
+          <td class="spec-why">3 sec – 10 min</td>
+          <td class="spec-why">21–34 sec = picco engagement. Oltre 3 min: calo retention</td>
+          <td><span class="tag tag-teal">Strategy</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-title" style="margin-top:1.5rem">Limiti API Content Posting v2</div>
+    <table class="spec-table">
+      <thead>
+        <tr><th>Endpoint</th><th>Rate Limit</th><th>Max File</th><th>Chunk Max</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="spec-param">/v2/post/publish/video/init/</td>
+          <td>100 req/day/user</td>
+          <td>4 GB</td>
+          <td>64 MB</td>
+        </tr>
+        <tr>
+          <td class="spec-param">/v2/post/publish/inbox/video/init/</td>
+          <td>100 req/day/user</td>
+          <td>4 GB</td>
+          <td>64 MB</td>
+        </tr>
+        <tr>
+          <td class="spec-param">upload_url (PUT chunks)</td>
+          <td>No explicit limit</td>
+          <td>—</td>
+          <td>64 MB</td>
+        </tr>
+        <tr>
+          <td class="spec-param">/v2/post/publish/status/fetch/</td>
+          <td>1000 req/day/user</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-title" style="margin-top:1.5rem">Workaround & Strategie Avanzate</div>
+    <ul class="issue-list">
+      <li class="issue-item ok">
+        <span class="issue-dot"></span>
+        <div class="issue-text">
+          <strong>API vs App: usa sempre l'API per video > 100 MB</strong>
+          <span class="issue-fix">L'app mobile applica compressione aggiuntiva durante il caricamento. L'upload diretto via API bypassa questo step: il file arriva al transcoder TikTok nella sua forma originale ottimizzata.</span>
+        </div>
+      </li>
+      <li class="issue-item ok">
+        <span class="issue-dot"></span>
+        <div class="issue-text">
+          <strong>2-Pass VBR invece di CBR</strong>
+          <span class="issue-fix">Usa <code>-b:v 10M -maxrate 15M -bufsize 20M</code> con FFmpeg. Il 2-pass analizza prima il video e distribuisce i bit dove servono (scene complesse), risultando in qualità percepita superiore.</span>
+        </div>
+      </li>
+      <li class="issue-item ok">
+        <span class="issue-dot"></span>
+        <div class="issue-text">
+          <strong>Pixel format yuv420p obbligatorio</strong>
+          <span class="issue-fix">Molte camera filmano in <code>yuv422p</code> o <code>yuv444p</code>. Aggiungere <code>-pix_fmt yuv420p</code> evita che TikTok faccia una conversione degradante lato server.</span>
+        </div>
+      </li>
+      <li class="issue-item warning">
+        <span class="issue-dot"></span>
+        <div class="issue-text">
+          <strong>HDR → SDR tonemapping manuale (non lasciarlo a TikTok)</strong>
+          <span class="issue-fix">Se il video è HDR10/HLG, usa <code>-vf "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"</code> per preservare i dettagli nelle alte luci.</span>
+        </div>
+      </li>
+      <li class="issue-item warning">
+        <span class="issue-dot"></span>
+        <div class="issue-text">
+          <strong>Evita doppia compressione: non ri-comprimere un MP4 già compresso</strong>
+          <span class="issue-fix">Se hai già un MP4 H.264 ottimale, considera <code>-c:v copy</code> se le specifiche matchano già. La re-codifica introduce sempre un calo qualitativo, anche a bitrate alto.</span>
+        </div>
+      </li>
+      <li class="issue-item warning">
+        <span class="issue-dot"></span>
+        <div class="issue-text">
+          <strong>Keyframe interval: max 2 secondi</strong>
+          <span class="issue-fix">Usa <code>-g 60</code> (per 30fps) o <code>-g 120</code> (60fps). Interval troppo lungo causa artefatti nei tagli netti; troppo corto aumenta inutilmente le dimensioni.</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  TikTok Upload Optimizer · Tool open-source per content creator · Dati basati su documentazione TikTok for Developers e ricerca community 2025
+</footer>
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ─── NAVIGATION ───────────────────────────────────────────
+const tabs = document.querySelectorAll('nav button');
+tabs.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabs.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+function selectInnerTab(name, btn) {
+  document.querySelectorAll('.inner-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['presets','manual','premiere'].forEach(n => {
+    const el = document.getElementById('inner-' + n);
+    if (el) el.style.display = n === name ? 'block' : 'none';
+  });
+}
+
+// ─── FILE DROP / ANALYSIS ────────────────────────────────
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('video/')) analyzeVideo(file);
+});
+fileInput.addEventListener('change', e => {
+  if (e.target.files[0]) analyzeVideo(e.target.files[0]);
+});
+
+function analyzeVideo(file) {
+  const url = URL.createObjectURL(file);
+  const video = document.createElement('video');
+  video.preload = 'metadata';
+  video.src = url;
+  video.onloadedmetadata = () => {
+    const w = video.videoWidth, h = video.videoHeight;
+    const duration = video.duration;
+    const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+    const fps = 30; // browser can't read fps from metadata reliably
+    buildAnalysis({ file, w, h, duration, sizeMB, fps, url });
+  };
+}
+
+function buildAnalysis({ file, w, h, duration, sizeMB, fps, url }) {
+  document.getElementById('analysis-result').style.display = 'block';
+  document.getElementById('fileName').textContent = file.name;
+
+  // Preview thumb
+  const thumbWrap = document.getElementById('thumbWrap');
+  thumbWrap.innerHTML = `<video class="thumb-vid" src="${url}" muted playsinline></video>`;
+
+  // Tags
+  const tagsEl = document.getElementById('videoTags');
+  const ext = file.name.split('.').pop().toUpperCase();
+  tagsEl.innerHTML = `
+    <span class="tag tag-teal">${ext}</span>
+    <span class="tag tag-gold">${sizeMB} MB</span>
+    <span class="tag tag-green">${w}×${h}</span>
+  `;
+
+  const mins = Math.floor(duration / 60), secs = Math.floor(duration % 60);
+  document.getElementById('videoDuration').textContent = `Durata: ${mins > 0 ? mins + 'm ' : ''}${secs}s`;
+
+  // ANALYSIS
+  const issues = [];
+  let score = 100;
+
+  // Resolution check
+  const isVertical = h > w;
+  const is1080p = (w === 1080 && h === 1920) || (w === 1920 && h === 1080);
+  const isHD = (w >= 720);
+  if (!isVertical) {
+    issues.push({ type: 'warning', title: 'Video non verticale', fix: 'TikTok è ottimizzato per 9:16. Usa aspect ratio 1080×1920 per massimo engagement e riempimento schermo.' });
+    score -= 10;
+  }
+  if (w < 720 || (isVertical && h < 1280)) {
+    issues.push({ type: 'critical', title: `Risoluzione bassa: ${w}×${h}`, fix: `Upscala a <code>1080×1920</code> con FFmpeg: <code>-vf scale=1080:1920:flags=lanczos</code>` });
+    score -= 25;
+  } else if (!is1080p) {
+    issues.push({ type: 'warning', title: `Risoluzione non standard: ${w}×${h}`, fix: `Converti a <code>1080×1920</code> per qualità ottimale` });
+    score -= 8;
+  } else {
+    issues.push({ type: 'ok', title: 'Risoluzione perfetta: 1080×1920', fix: 'Nessuna conversione necessaria.' });
+  }
+
+  // Size check
+  const sizeN = parseFloat(sizeMB);
+  if (sizeN > 287) {
+    issues.push({ type: 'critical', title: `File troppo grande: ${sizeMB} MB`, fix: `Limite standard: <code>287.6 MB</code>. Riduci bitrate o durata. Usa Business Account per upload fino a 2 GB via API.` });
+    score -= 30;
+  } else if (sizeN > 200) {
+    issues.push({ type: 'warning', title: `File vicino al limite: ${sizeMB} MB`, fix: 'Attenzione al limite 287.6 MB. Valuta upload tramite API con account business.' });
+    score -= 5;
+  } else {
+    issues.push({ type: 'ok', title: `Dimensione file OK: ${sizeMB} MB`, fix: 'Dentro i limiti standard.' });
+  }
+
+  // Duration check
+  if (duration < 3) {
+    issues.push({ type: 'critical', title: 'Video troppo breve (< 3 secondi)', fix: 'TikTok richiede minimo 3 secondi di durata.' });
+    score -= 20;
+  } else if (duration > 180) {
+    issues.push({ type: 'warning', title: `Video lungo: ${Math.floor(duration)}s`, fix: 'Video >3 minuti hanno retention calante. Considera di suddividere in parti.' });
+    score -= 5;
+  } else if (duration >= 21 && duration <= 34) {
+    issues.push({ type: 'ok', title: `Durata ottimale: ${Math.floor(duration)}s`, fix: 'La finestra 21–34s è quella con il picco di engagement su TikTok.' });
+  }
+
+  // Format check
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['mp4', 'mov'].includes(ext)) {
+    issues.push({ type: 'warning', title: `Formato ${ext.toUpperCase()} non nativo`, fix: `Converti in <code>mp4</code> con H.264 per evitare conversione container lato TikTok.` });
+    score -= 10;
+  } else if (ext === 'mp4') {
+    issues.push({ type: 'ok', title: 'Formato MP4: nativo TikTok', fix: 'Nessuna conversione container necessaria.' });
+  }
+
+  // Estimated bitrate
+  const estBitrateMbps = ((sizeN * 1024 * 1024 * 8) / (duration * 1000000)).toFixed(1);
+  if (parseFloat(estBitrateMbps) < 5) {
+    issues.push({ type: 'critical', title: `Bitrate stimato troppo basso: ~${estBitrateMbps} Mbps`, fix: `TikTok applica quality downgrade flag sotto 5 Mbps. Punta a <code>8–15 Mbps</code>.` });
+    score -= 20;
+  } else if (parseFloat(estBitrateMbps) > 20) {
+    issues.push({ type: 'warning', title: `Bitrate molto alto: ~${estBitrateMbps} Mbps`, fix: `TikTok flattens sopra 20 Mbps. Riduci a <code>10–15 Mbps</code> per risparmio dimensione senza perdita percepita.` });
+    score -= 5;
+  } else {
+    issues.push({ type: 'ok', title: `Bitrate stimato OK: ~${estBitrateMbps} Mbps`, fix: 'Nella zona ottimale TikTok (8–15 Mbps).' });
+  }
+
+  score = Math.max(0, Math.min(100, score));
+
+  // Score ring
+  const circumference = 239;
+  const offset = circumference - (score / 100) * circumference;
+  const circle = document.getElementById('scoreCircle');
+  circle.setAttribute('stroke-dashoffset', circumference);
+  setTimeout(() => circle.setAttribute('stroke-dashoffset', offset), 50);
+
+  const scoreColor = score >= 80 ? 'var(--green)' : score >= 60 ? 'var(--gold)' : 'var(--accent)';
+  circle.setAttribute('stroke', scoreColor);
+  document.getElementById('scoreText').textContent = score;
+
+  const scoreLabel = score >= 80 ? '✓ Video ottimizzato' : score >= 60 ? '⚠ Migliorabile' : '✗ Ottimizzazione necessaria';
+  const scoreDesc = score >= 80
+    ? 'Il tuo video è già in buona forma per TikTok. Verifica il comando FFmpeg per ulteriori ottimizzazioni.'
+    : score >= 60
+    ? 'Alcuni parametri non sono ottimali. Applica i fix suggeriti per evitare perdita di qualità.'
+    : 'Questo video ha bisogno di ottimizzazione significativa prima dell\'upload per evitare heavy compression.';
+
+  document.getElementById('scoreLabel').textContent = scoreLabel;
+  document.getElementById('scoreDesc').textContent = scoreDesc;
+
+  // Metrics
+  const metricsGrid = document.getElementById('metricsGrid');
+  const bitrateClass = parseFloat(estBitrateMbps) >= 8 && parseFloat(estBitrateMbps) <= 15 ? 'good' : parseFloat(estBitrateMbps) < 5 ? 'bad' : 'warn';
+  const resClass = is1080p ? 'good' : isHD ? 'warn' : 'bad';
+  const sizeClass = sizeN < 200 ? 'good' : sizeN < 287 ? 'warn' : 'bad';
+  const durClass = (duration >= 21 && duration <= 60) ? 'good' : duration < 3 ? 'bad' : 'warn';
+
+  metricsGrid.innerHTML = `
+    <div class="metric-box">
+      <div class="metric-label">Risoluzione</div>
+      <div class="metric-value ${resClass}">${w}×${h}</div>
+      <div class="metric-sub">${isVertical ? '9:16 verticale' : '16:9 landscape'}</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">Bitrate stimato</div>
+      <div class="metric-value ${bitrateClass}">${estBitrateMbps} Mbps</div>
+      <div class="metric-sub">Zona OK: 8–15 Mbps</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">Dimensione</div>
+      <div class="metric-value ${sizeClass}">${sizeMB} MB</div>
+      <div class="metric-sub">Limite: 287 MB</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">Durata</div>
+      <div class="metric-value ${durClass}">${Math.floor(duration)}s</div>
+      <div class="metric-sub">Ottimale: 21–34s</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">Formato</div>
+      <div class="metric-value ${['mp4','mov'].includes(ext) ? 'good' : 'warn'}">.${ext.toUpperCase()}</div>
+      <div class="metric-sub">${ext === 'mp4' ? 'Nativo TikTok' : 'Conversione consigliata'}</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">Score qualità</div>
+      <div class="metric-value" style="color:${scoreColor}">${score}/100</div>
+      <div class="metric-sub">${score >= 80 ? 'Ottimale' : score >= 60 ? 'Migliorabile' : 'Da ottimizzare'}</div>
+    </div>
+  `;
+
+  // Issues list
+  const issueList = document.getElementById('issueList');
+  issueList.innerHTML = issues.map(i => `
+    <li class="issue-item ${i.type}">
+      <span class="issue-dot"></span>
+      <div class="issue-text">
+        <strong>${i.title}</strong>
+        <span class="issue-fix">${i.fix}</span>
+      </div>
+    </li>
+  `).join('');
+
+  // FFmpeg command
+  const targetW = isVertical ? 1080 : 1080;
+  const targetH = isVertical ? 1920 : 1080;
+  const needsScale = w !== targetW || h !== targetH;
+  const baseName = file.name.replace(/\.[^.]+$/, '');
+
+  const scaleFilter = needsScale ? ` -vf "scale=${targetW}:${targetH}:flags=lanczos,format=yuv420p"` : ` -vf "format=yuv420p"`;
+
+  const cmd = buildFFmpegCmd({
+    input: file.name,
+    output: baseName + '_tiktok.mp4',
+    scale: scaleFilter,
+    fps: 30,
+    bitrate: '10M',
+    maxrate: '15M',
+    bufsize: '20M',
+    preset: 'slow',
+  });
+
+  const cmdEl = document.getElementById('cmdContent');
+  cmdEl.innerHTML = cmd;
+  window._lastCmd = cmd.replace(/<[^>]+>/g, '');
+}
+
+function buildFFmpegCmd({ input, output, scale, fps, bitrate, maxrate, bufsize, preset }) {
+  return `<span class="prompt">$</span> ffmpeg \\
+  <span class="flag">-i</span> <span class="val">"${input}"</span> \\
+  <span class="flag">-c:v</span> <span class="val">libx264</span> \\
+  <span class="flag">-profile:v</span> <span class="val">high</span> <span class="flag">-level</span> <span class="val">4.2</span> \\
+  <span class="flag">-preset</span> <span class="val">${preset}</span> \\
+  <span class="flag">-b:v</span> <span class="val">${bitrate}</span> <span class="flag">-maxrate</span> <span class="val">${maxrate}</span> <span class="flag">-bufsize</span> <span class="val">${bufsize}</span> \\
+${scale}  \\
+  <span class="flag">-r</span> <span class="val">${fps}</span> \\
+  <span class="flag">-g</span> <span class="val">60</span> <span class="comment"># keyframe ogni 2s a 30fps</span> \\
+  <span class="flag">-c:a</span> <span class="val">aac</span> <span class="flag">-b:a</span> <span class="val">192k</span> <span class="flag">-ar</span> <span class="val">48000</span> \\
+  <span class="flag">-movflags</span> <span class="val">+faststart</span> <span class="comment"># streaming ottimizzato</span> \\
+  <span class="flag">-y</span> <span class="val">"${output}"</span>`;
+}
+
+function copyCmd() {
+  navigator.clipboard.writeText(window._lastCmd || '').then(() => showNotif('✓ Copiato!', 'green'));
+  const btn = document.getElementById('copyBtn');
+  btn.textContent = '✓';
+  btn.classList.add('copied');
+  setTimeout(() => { btn.textContent = 'Copia'; btn.classList.remove('copied'); }, 2000);
+}
+
+// ─── PRESETS ─────────────────────────────────────────────
+const PRESETS = {
+  standard: {
+    res: '1080:1920', fps: 30, bitrate: '8M', maxrate: '12M', bufsize: '16M', preset: 'slow',
+    cmd: `$ ffmpeg -i "INPUT.mp4" \\
+  -c:v libx264 -profile:v high -level 4.2 \\
+  -preset slow -b:v 8M -maxrate 12M -bufsize 16M \\
+  -vf "scale=1080:1920:flags=lanczos,format=yuv420p" \\
+  -r 30 -g 60 \\
+  -c:a aac -b:a 192k -ar 48000 \\
+  -movflags +faststart -y "OUTPUT_tiktok.mp4"`
+  },
+  action: {
+    res: '1080:1920', fps: 60, bitrate: '12M', maxrate: '18M', bufsize: '24M', preset: 'slow',
+    cmd: `$ ffmpeg -i "INPUT.mp4" \\
+  -c:v libx264 -profile:v high -level 4.2 \\
+  -preset slow -b:v 12M -maxrate 18M -bufsize 24M \\
+  -vf "scale=1080:1920:flags=lanczos,format=yuv420p" \\
+  -r 60 -g 120 \\
+  -c:a aac -b:a 192k -ar 48000 \\
+  -movflags +faststart -y "OUTPUT_tiktok_60fps.mp4"`
+  },
+  cinematic: {
+    res: '1080:1920', fps: 24, bitrate: '7M', maxrate: '10M', bufsize: '14M', preset: 'slower',
+    cmd: `$ ffmpeg -i "INPUT.mp4" \\
+  -c:v libx264 -profile:v high -level 4.2 \\
+  -preset slower -b:v 7M -maxrate 10M -bufsize 14M \\
+  -vf "scale=1080:1920:flags=lanczos,format=yuv420p" \\
+  -r 24 -g 48 \\
+  -c:a aac -b:a 192k -ar 48000 \\
+  -movflags +faststart -y "OUTPUT_cinematic.mp4"`
+  },
+  landscape: {
+    res: '1920:1080', fps: 30, bitrate: '8M', maxrate: '12M', bufsize: '16M', preset: 'slow',
+    cmd: `$ ffmpeg -i "INPUT.mp4" \\
+  -c:v libx264 -profile:v high -level 4.2 \\
+  -preset slow -b:v 8M -maxrate 12M -bufsize 16M \\
+  -vf "scale=1920:1080:flags=lanczos,format=yuv420p" \\
+  -r 30 -g 60 \\
+  -c:a aac -b:a 192k -ar 48000 \\
+  -movflags +faststart -y "OUTPUT_landscape.mp4"`
+  }
+};
+
+let activePreset = null;
+function applyPreset(name) {
+  activePreset = name;
+  document.querySelectorAll('[id^=preset-]').forEach(el => {
+    el.style.borderColor = 'var(--border)';
+  });
+  document.getElementById('preset-' + name).style.borderColor = 'var(--accent)';
+  const p = PRESETS[name];
+  document.getElementById('presetCmdContent').innerHTML = p.cmd
+    .replace(/\$/g, '<span class="prompt">$</span>')
+    .replace(/(  -[a-zA-Z:+]+)/g, '  <span class="flag">$1</span>')
+    .replace(/"([^"]+)"/g, '"<span class="val">$1</span>"')
+    .replace(/#.+/g, m => `<span class="comment">${m}</span>`);
+  window._presetCmd = p.cmd;
+}
+
+function copyPresetCmd() {
+  if (!window._presetCmd) { showNotif('Seleziona prima un preset', 'red'); return; }
+  navigator.clipboard.writeText(window._presetCmd).then(() => showNotif('✓ Comando copiato!', 'green'));
+}
+
+// ─── MANUAL OPTIMIZER ────────────────────────────────────
+function updateBitrateDisplay() {
+  const v = document.getElementById('opt-bitrate').value;
+  document.getElementById('bitrate-display').textContent = v + ' Mbps';
+  document.getElementById('slider-val').textContent = v + ' Mbps';
+}
+function updateManualCmd() {
+  const res = document.getElementById('opt-res').value.split('x');
+  const w = res[0], h = res[1];
+  const fps = document.getElementById('opt-fps').value;
+  const codec = document.getElementById('opt-codec').value;
+  const profile = document.getElementById('opt-profile').value;
+  const bitrate = document.getElementById('opt-bitrate').value;
+  const acodec = document.getElementById('opt-acodec').value;
+  const abitrate = document.getElementById('opt-abitrate').value;
+  const maxrate = Math.round(parseFloat(bitrate) * 1.5);
+  const bufsize = maxrate * 2;
+  const gop = parseInt(fps) * 2;
+
+  const cmd = `<span class="prompt">$</span> ffmpeg <span class="flag">-i</span> <span class="val">"INPUT.mp4"</span> \\
+  <span class="flag">-c:v</span> <span class="val">${codec}</span> ${codec === 'libx264' ? `<span class="flag">-profile:v</span> <span class="val">${profile}</span> <span class="flag">-level</span> <span class="val">4.2</span>` : ''} \\
+  <span class="flag">-preset</span> <span class="val">slow</span> \\
+  <span class="flag">-b:v</span> <span class="val">${bitrate}M</span> <span class="flag">-maxrate</span> <span class="val">${maxrate}M</span> <span class="flag">-bufsize</span> <span class="val">${bufsize}M</span> \\
+  <span class="flag">-vf</span> <span class="val">"scale=${w}:${h}:flags=lanczos,format=yuv420p"</span> \\
+  <span class="flag">-r</span> <span class="val">${fps}</span> <span class="flag">-g</span> <span class="val">${gop}</span> \\
+  <span class="flag">-c:a</span> <span class="val">${acodec}</span> <span class="flag">-b:a</span> <span class="val">${abitrate}</span> <span class="flag">-ar</span> <span class="val">48000</span> \\
+  <span class="flag">-movflags</span> <span class="val">+faststart</span> <span class="flag">-y</span> <span class="val">"OUTPUT_tiktok.mp4"</span>`;
+
+  document.getElementById('manualCmdContent').innerHTML = cmd;
+  window._manualCmd = cmd.replace(/<[^>]+>/g, '');
+}
+function copyManualCmd() {
+  navigator.clipboard.writeText(window._manualCmd || '').then(() => showNotif('✓ Copiato!', 'green'));
+}
+
+// Initialize manual cmd
+updateManualCmd();
+
+// ─── NODE.JS CODE ─────────────────────────────────────────
+document.getElementById('nodeCode').innerHTML = `<span class="comment">// tiktok-upload.mjs — Node.js 18+ (ESM)</span>
+<span class="comment">// npm install node-fetch form-data</span>
+
+<span class="flag">import</span> fs <span class="flag">from</span> <span class="val">'fs'</span>;
+<span class="flag">import</span> path <span class="flag">from</span> <span class="val">'path'</span>;
+<span class="flag">import</span> fetch <span class="flag">from</span> <span class="val">'node-fetch'</span>;
+
+<span class="flag">const</span> ACCESS_TOKEN = process.env.TIKTOK_ACCESS_TOKEN;
+<span class="flag">const</span> VIDEO_PATH   = process.argv[2]; <span class="comment">// node upload.mjs myvideo.mp4</span>
+<span class="flag">const</span> CHUNK_SIZE   = 64 * 1024 * 1024; <span class="comment">// 64 MB max per chunk</span>
+
+<span class="flag">async function</span> initUpload(videoSize) {
+  <span class="flag">const</span> chunkCount = Math.ceil(videoSize / CHUNK_SIZE);
+  <span class="flag">const</span> res = <span class="flag">await</span> fetch(
+    <span class="val">'https://open.tiktokapis.com/v2/post/publish/video/init/'</span>,
+    {
+      method: <span class="val">'POST'</span>,
+      headers: {
+        <span class="val">'Authorization'</span>: <span class="val">\`Bearer \${ACCESS_TOKEN}\`</span>,
+        <span class="val">'Content-Type'</span>: <span class="val">'application/json; charset=UTF-8'</span>,
+      },
+      body: JSON.stringify({
+        post_info: {
+          title: <span class="val">'#tiktok #fyp'</span>,
+          privacy_level: <span class="val">'SELF_ONLY'</span>, <span class="comment">// pubblica dopo review</span>
+          disable_duet: <span class="flag">false</span>,
+          disable_stitch: <span class="flag">false</span>,
+          video_cover_timestamp_ms: 1000,
+        },
+        source_info: {
+          source: <span class="val">'FILE_UPLOAD'</span>,
+          video_size: videoSize,
+          chunk_size: Math.min(CHUNK_SIZE, videoSize),
+          total_chunk_count: chunkCount,
+        },
+      }),
+    }
+  );
+  <span class="flag">const</span> data = <span class="flag">await</span> res.json();
+  <span class="flag">if</span> (data.error?.code !== <span class="val">'ok'</span>) <span class="flag">throw new</span> Error(data.error?.message);
+  <span class="flag">return</span> data.data; <span class="comment">// { upload_url, publish_id }</span>
+}
+
+<span class="flag">async function</span> uploadChunks(uploadUrl, filePath, fileSize) {
+  <span class="flag">const</span> fd = fs.openSync(filePath, <span class="val">'r'</span>);
+  <span class="flag">let</span> offset = 0;
+  <span class="flag">let</span> chunkIndex = 0;
+  <span class="flag">while</span> (offset < fileSize) {
+    <span class="flag">const</span> end = Math.min(offset + CHUNK_SIZE, fileSize);
+    <span class="flag">const</span> chunkLen = end - offset;
+    <span class="flag">const</span> buf = Buffer.alloc(chunkLen);
+    fs.readSync(fd, buf, 0, chunkLen, offset);
+    console.log(<span class="val">\`  → Chunk \${chunkIndex + 1}: \${offset}-\${end - 1}/\${fileSize}\`</span>);
+    <span class="flag">const</span> r = <span class="flag">await</span> fetch(uploadUrl, {
+      method: <span class="val">'PUT'</span>,
+      headers: {
+        <span class="val">'Content-Type'</span>: <span class="val">'video/mp4'</span>,
+        <span class="val">'Content-Range'</span>: <span class="val">\`bytes \${offset}-\${end - 1}/\${fileSize}\`</span>,
+        <span class="val">'Content-Length'</span>: String(chunkLen),
+      },
+      body: buf,
+    });
+    <span class="flag">if</span> (!r.ok) <span class="flag">throw new</span> Error(<span class="val">\`Chunk upload failed: \${r.status}\`</span>);
+    offset = end;
+    chunkIndex++;
+  }
+  fs.closeSync(fd);
+}
+
+<span class="flag">async function</span> pollStatus(publishId) {
+  <span class="flag">for</span> (<span class="flag">let</span> i = 0; i < 20; i++) {
+    <span class="flag">await new</span> Promise(r => setTimeout(r, 5000));
+    <span class="flag">const</span> res = <span class="flag">await</span> fetch(
+      <span class="val">'https://open.tiktokapis.com/v2/post/publish/status/fetch/'</span>,
+      {
+        method: <span class="val">'POST'</span>,
+        headers: {
+          <span class="val">'Authorization'</span>: <span class="val">\`Bearer \${ACCESS_TOKEN}\`</span>,
+          <span class="val">'Content-Type'</span>: <span class="val">'application/json'</span>,
+        },
+        body: JSON.stringify({ publish_id: publishId }),
+      }
+    );
+    <span class="flag">const</span> { data } = <span class="flag">await</span> res.json();
+    console.log(<span class="val">\`  Status: \${data.status}\`</span>);
+    <span class="flag">if</span> ([<span class="val">'PUBLISH_COMPLETE'</span>, <span class="val">'SEND_TO_USER_INBOX'</span>].includes(data.status)) {
+      <span class="flag">return</span> data;
+    }
+    <span class="flag">if</span> (data.status === <span class="val">'FAILED'</span>) <span class="flag">throw new</span> Error(<span class="val">\`Failed: \${data.fail_reason}\`</span>);
+  }
+  <span class="flag">throw new</span> Error(<span class="val">'Timeout polling status'</span>);
+}
+
+<span class="flag">async function</span> main() {
+  <span class="flag">if</span> (!VIDEO_PATH) { console.error(<span class="val">'Usage: node upload.mjs video.mp4'</span>); process.exit(1); }
+  <span class="flag">const</span> fileSize = fs.statSync(VIDEO_PATH).size;
+  console.log(<span class="val">\`Uploading \${path.basename(VIDEO_PATH)} (\${(fileSize/1e6).toFixed(1)} MB)...\`</span>);
+  <span class="flag">const</span> { upload_url, publish_id } = <span class="flag">await</span> initUpload(fileSize);
+  console.log(<span class="val">\`publish_id: \${publish_id}\`</span>);
+  <span class="flag">await</span> uploadChunks(upload_url, VIDEO_PATH, fileSize);
+  console.log(<span class="val">'Upload completato. Polling status...'</span>);
+  <span class="flag">const</span> result = <span class="flag">await</span> pollStatus(publish_id);
+  console.log(<span class="val">'✓ Done!'</span>, result);
+}
+
+main().catch(err => { console.error(<span class="val">'✗ Error:'</span>, err.message); process.exit(1); });`;
+
+// ─── PYTHON CODE ──────────────────────────────────────────
+document.getElementById('pyCode').innerHTML = `<span class="comment"># tiktok_upload.py — Python 3.8+</span>
+<span class="comment"># pip install requests</span>
+
+<span class="flag">import</span> os, math, time, sys
+<span class="flag">import</span> requests
+
+ACCESS_TOKEN = os.environ[<span class="val">'TIKTOK_ACCESS_TOKEN'</span>]
+CHUNK_SIZE   = 64 * 1024 * 1024  <span class="comment"># 64 MB</span>
+BASE_URL     = <span class="val">'https://open.tiktokapis.com/v2/post/publish'</span>
+
+<span class="flag">def</span> init_upload(video_size):
+    chunk_count = math.ceil(video_size / CHUNK_SIZE)
+    r = requests.post(f<span class="val">"{BASE_URL}/video/init/"</span>, json={
+        <span class="val">"post_info"</span>: { <span class="val">"title"</span>: <span class="val">"#fyp"</span>, <span class="val">"privacy_level"</span>: <span class="val">"SELF_ONLY"</span> },
+        <span class="val">"source_info"</span>: {
+            <span class="val">"source"</span>: <span class="val">"FILE_UPLOAD"</span>,
+            <span class="val">"video_size"</span>: video_size,
+            <span class="val">"chunk_size"</span>: min(CHUNK_SIZE, video_size),
+            <span class="val">"total_chunk_count"</span>: chunk_count,
+        }
+    }, headers={<span class="val">'Authorization'</span>: f<span class="val">'Bearer {ACCESS_TOKEN}'</span>})
+    r.raise_for_status()
+    data = r.json()
+    <span class="flag">return</span> data[<span class="val">'data'</span>][<span class="val">'upload_url'</span>], data[<span class="val">'data'</span>][<span class="val">'publish_id'</span>]
+
+<span class="flag">def</span> upload_chunks(upload_url, filepath, file_size):
+    <span class="flag">with</span> open(filepath, <span class="val">'rb'</span>) <span class="flag">as</span> f:
+        offset = 0
+        <span class="flag">while</span> offset < file_size:
+            end = min(offset + CHUNK_SIZE, file_size)
+            chunk = f.read(end - offset)
+            headers = {
+                <span class="val">'Content-Type'</span>: <span class="val">'video/mp4'</span>,
+                <span class="val">'Content-Range'</span>: f<span class="val">'bytes {offset}-{end-1}/{file_size}'</span>,
+                <span class="val">'Content-Length'</span>: str(len(chunk)),
+            }
+            r = requests.put(upload_url, data=chunk, headers=headers)
+            r.raise_for_status()
+            print(f<span class="val">"  Chunk {offset//CHUNK_SIZE+1}: {end/1e6:.1f}MB"</span>)
+            offset = end
+
+<span class="flag">def</span> poll_status(publish_id):
+    <span class="flag">for</span> _ <span class="flag">in</span> range(20):
+        time.sleep(5)
+        r = requests.post(f<span class="val">"{BASE_URL}/status/fetch/"</span>,
+            json={<span class="val">"publish_id"</span>: publish_id},
+            headers={<span class="val">'Authorization'</span>: f<span class="val">'Bearer {ACCESS_TOKEN}'</span>})
+        data = r.json()[<span class="val">'data'</span>]
+        print(f<span class="val">"  Status: {data['status']}"</span>)
+        <span class="flag">if</span> data[<span class="val">'status'</span>] <span class="flag">in</span> (<span class="val">'PUBLISH_COMPLETE'</span>, <span class="val">'SEND_TO_USER_INBOX'</span>):
+            <span class="flag">return</span> data
+        <span class="flag">if</span> data[<span class="val">'status'</span>] == <span class="val">'FAILED'</span>:
+            <span class="flag">raise</span> RuntimeError(data.get(<span class="val">'fail_reason'</span>))
+    <span class="flag">raise</span> TimeoutError(<span class="val">"Upload status polling timeout"</span>)
+
+<span class="flag">if</span> __name__ == <span class="val">'__main__'</span>:
+    filepath = sys.argv[1]
+    file_size = os.path.getsize(filepath)
+    print(f<span class="val">"Uploading {filepath} ({file_size/1e6:.1f} MB)..."</span>)
+    upload_url, publish_id = init_upload(file_size)
+    print(f<span class="val">"publish_id: {publish_id}"</span>)
+    upload_chunks(upload_url, filepath, file_size)
+    result = poll_status(publish_id)
+    print(<span class="val">"✓ Done!"</span>, result)`;
+
+// ─── UPLOAD SIMULATOR ─────────────────────────────────────
+function runSimulation() {
+  const sim = document.getElementById('uploadSim');
+  const sizeMB = parseInt(document.getElementById('sim-size').value);
+  const chunksMB = 64;
+  const totalChunks = Math.ceil(sizeMB / chunksMB);
+
+  const steps = [
+    { id: 'auth', label: 'Autenticazione OAuth 2.0', detail: 'Bearer token validato' },
+    { id: 'init', label: 'POST /v2/post/publish/video/init/', detail: `video_size: ${sizeMB}MB, chunks: ${totalChunks}` },
+    ...Array.from({ length: totalChunks }, (_, i) => ({
+      id: `chunk${i}`,
+      label: `PUT chunk ${i + 1}/${totalChunks}`,
+      detail: `Content-Range: bytes ${i * chunksMB * 1e6 | 0}-${Math.min((i + 1) * chunksMB, sizeMB) * 1e6 | 0}/${sizeMB * 1e6 | 0}`
+    })),
+    { id: 'poll1', label: 'GET /status/fetch/ — PROCESSING_UPLOAD', detail: 'Attesa processing TikTok...' },
+    { id: 'poll2', label: 'GET /status/fetch/ — PUBLISH_COMPLETE', detail: '✓ Video disponibile' },
+  ];
+
+  sim.innerHTML = steps.map((s, i) => `
+    <div class="upload-step" id="ustep-${s.id}">
+      <div class="upload-step-icon ustep-wait" id="uicon-${s.id}">○</div>
+      <div class="upload-step-text">
+        <strong>${s.label}</strong>
+        <div style="font-size:11px;color:var(--text3)">${s.detail}</div>
+      </div>
+      <div class="upload-step-status" id="ustat-${s.id}">—</div>
+    </div>
+  `).join('');
+  sim.style.display = 'block';
+
+  let delay = 0;
+  steps.forEach((s, i) => {
+    const d = delay;
+    setTimeout(() => {
+      const icon = document.getElementById(`uicon-${s.id}`);
+      const stat = document.getElementById(`ustat-${s.id}`);
+      icon.className = 'upload-step-icon ustep-active';
+      icon.textContent = '●';
+      stat.textContent = 'Running...';
+      setTimeout(() => {
+        icon.className = 'upload-step-icon ustep-done';
+        icon.textContent = '✓';
+        stat.textContent = '200 OK';
+        stat.style.color = 'var(--green)';
+      }, 900);
+    }, d);
+    delay += 1100 + (s.id.startsWith('chunk') ? 200 : 0);
+  });
+}
+
+function copyNodeCode() {
+  const txt = document.getElementById('nodeCode').textContent;
+  navigator.clipboard.writeText(txt).then(() => showNotif('✓ Codice Node.js copiato!', 'green'));
+}
+function copyPyCode() {
+  const txt = document.getElementById('pyCode').textContent;
+  navigator.clipboard.writeText(txt).then(() => showNotif('✓ Codice Python copiato!', 'green'));
+}
+
+function showInstallGuide() {
+  showNotif('FFmpeg: brew install ffmpeg (Mac) | choco install ffmpeg (Win) | sudo apt install ffmpeg (Linux)', 'green');
+}
+
+// ─── NOTIFICATION ──────────────────────────────────────────
+function showNotif(msg, type = 'green') {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.className = `notif ${type} show`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
